@@ -1,7 +1,7 @@
 /* Guarda la app en el teléfono para que abra sin internet.
    GitHub reemplaza __BUILD__ en cada publicación, así se descarga la versión nueva. */
 var CACHE = 'mi-presupuesto-__BUILD__';
-var FILES = ['./', 'index.html', 'manifest.webmanifest', 'fonts/BricolageGrotesque-Bold.ttf',
+var FILES = ['./', 'index.html', 'manifest.webmanifest', 'fonts/plus-jakarta-sans-latin.woff2',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', function (e) {

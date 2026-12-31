@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="screen_bg">#0D1615</color>
-    <color name="bar_bg">#15211F</color>
+    <color name="screen_bg">#0C1020</color>
+    <color name="bar_bg">#151B31</color>
+    <color name="top_bg">#24399B</color>
 </resources>

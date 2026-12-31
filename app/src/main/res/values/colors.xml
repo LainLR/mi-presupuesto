@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_bg">#0F3F3D</color>
-    <color name="screen_bg">#EDF2EF</color>
+    <color name="ic_bg">#1B339A</color>
+    <color name="screen_bg">#F2F4FA</color>
     <color name="bar_bg">#FFFFFF</color>
+    <color name="top_bg">#1B339A</color>
 </resources>

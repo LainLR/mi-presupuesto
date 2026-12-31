@@ -1,9 +1,17 @@
 package pe.yamila.presupuesto;
 
 import android.app.Activity;
+import android.app.NotificationManager;
+import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
+import android.view.View;
+import android.view.Window;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
@@ -23,6 +31,8 @@ import java.nio.charset.StandardCharsets;
 public class MainActivity extends Activity {
     private static final int REQ_EXPORT = 11;
     private static final int REQ_IMPORT = 12;
+    private static final int REQ_NOTIF = 13;
+    private static final String NOTIF = "android.permission.POST_NOTIFICATIONS";
     private static final String DATA_FILE = "datos.json";
 
     private WebView web;
@@ -89,6 +99,14 @@ public class MainActivity extends Activity {
         }
     }
 
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(requestCode, permissions, results);
+        if (requestCode != REQ_NOTIF) return;
+        boolean ok = results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED;
+        web.evaluateJavascript("window.onNotif && window.onNotif(" + ok + ")", null);
+    }
+
     private static String readAll(InputStream in) throws Exception {
         ByteArrayOutputStream buf = new ByteArrayOutputStream();
         byte[] b = new byte[8192];
@@ -122,6 +140,43 @@ public class MainActivity extends Activity {
                 return false;
             }
             return tmp.renameTo(dst);
+        }
+
+        /** Colores de las barras del celular, según la paleta y el modo elegidos en la app. */
+        @JavascriptInterface
+        public void bars(String top, String bottom, boolean dark) {
+            runOnUiThread(() -> {
+                try {
+                    Window w = getWindow();
+                    w.setStatusBarColor(Color.parseColor(top));
+                    int flags = 0;
+                    if (Build.VERSION.SDK_INT >= 26) {
+                        w.setNavigationBarColor(Color.parseColor(bottom));
+                        if (!dark) flags = View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                    }
+                    w.getDecorView().setSystemUiVisibility(flags);
+                } catch (Exception ignored) { }
+            });
+        }
+
+        @JavascriptInterface
+        public void setReminders(String json) {
+            Reminders.set(getApplicationContext(), json);
+        }
+
+        /** Devuelve true si ya hay permiso; si no, lo pide y la respuesta llega a onNotif. */
+        @JavascriptInterface
+        public boolean askNotif() {
+            if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(NOTIF) != PackageManager.PERMISSION_GRANTED) {
+                runOnUiThread(() -> requestPermissions(new String[]{NOTIF}, REQ_NOTIF));
+                return false;
+            }
+            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm != null && !nm.areNotificationsEnabled() && Build.VERSION.SDK_INT >= 26) {
+                startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()));
+            }
+            return true;
         }
 
         @JavascriptInterface
